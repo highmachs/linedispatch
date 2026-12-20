@@ -43,9 +43,9 @@ const EnvSchema = z.object({
 
   CONVERSATION_RELAY_TTS_PROVIDER: z.string().default('google'),
   CONVERSATION_RELAY_VOICE_EN: z.string().default('en-US-Journey-O'),
-  CONVERSATION_RELAY_VOICE_ES: z.string().default('es-US-Journey-F'),
-  CONVERSATION_RELAY_VOICE_FR: z.string().default('fr-FR-Journey-O'),
-  CONVERSATION_RELAY_VOICE_HI: z.string().default('hi-IN-Journey-O'),
+  CONVERSATION_RELAY_VOICE_ES: z.string().default('es-US-Neural2-A'),
+  CONVERSATION_RELAY_VOICE_FR: z.string().default('fr-FR-Neural2-A'),
+  CONVERSATION_RELAY_VOICE_HI: z.string().default('hi-IN-Neural2-D'),
 
   ENABLE_DEMO_RESET: z
     .string()
@@ -63,6 +63,7 @@ export interface LanguageSpec {
   shortLabel: string;
   label: string;
   ttsProvider: string;
+  transcriptionProvider: 'deepgram' | 'google';
   voice: string;
   dtmfKey: string;
   greeting: string;
@@ -75,6 +76,7 @@ export const LANGUAGE_CATALOG: Record<SupportedLang, LanguageSpec> = {
     shortLabel: 'EN',
     label: 'English',
     ttsProvider: config.CONVERSATION_RELAY_TTS_PROVIDER,
+    transcriptionProvider: 'deepgram',
     voice: config.CONVERSATION_RELAY_VOICE_EN,
     dtmfKey: '1',
     greeting:
@@ -86,6 +88,7 @@ export const LANGUAGE_CATALOG: Record<SupportedLang, LanguageSpec> = {
     shortLabel: 'ES',
     label: 'Español',
     ttsProvider: config.CONVERSATION_RELAY_TTS_PROVIDER,
+    transcriptionProvider: 'deepgram',
     voice: config.CONVERSATION_RELAY_VOICE_ES,
     dtmfKey: '2',
     greeting:
@@ -97,6 +100,7 @@ export const LANGUAGE_CATALOG: Record<SupportedLang, LanguageSpec> = {
     shortLabel: 'FR',
     label: 'Français',
     ttsProvider: config.CONVERSATION_RELAY_TTS_PROVIDER,
+    transcriptionProvider: 'deepgram',
     voice: config.CONVERSATION_RELAY_VOICE_FR,
     dtmfKey: '3',
     greeting:
@@ -108,6 +112,7 @@ export const LANGUAGE_CATALOG: Record<SupportedLang, LanguageSpec> = {
     shortLabel: 'HI',
     label: 'हिन्दी',
     ttsProvider: config.CONVERSATION_RELAY_TTS_PROVIDER,
+    transcriptionProvider: 'google',
     voice: config.CONVERSATION_RELAY_VOICE_HI,
     dtmfKey: '4',
     greeting:

@@ -194,7 +194,7 @@ app.all('/twilio/voice', async (req, reply) => {
     welcomeGreetingInterruptible: 'any',
     dtmfDetection: true,
     interruptible: 'any',
-    transcriptionProvider: 'deepgram',
+    transcriptionProvider: langSpec.transcriptionProvider,
     ttsProvider: langSpec.ttsProvider,
     voice: langSpec.voice,
     language: langSpec.code,
@@ -205,6 +205,7 @@ app.all('/twilio/voice', async (req, reply) => {
     relay.language({
       code: spec.code,
       ttsProvider: spec.ttsProvider,
+      transcriptionProvider: spec.transcriptionProvider,
       voice: spec.voice,
     });
   }
