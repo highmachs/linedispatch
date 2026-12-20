@@ -159,6 +159,7 @@ export function attachRelaySession(socket: WebSocket, defaultSource: CallSource 
     activeAbort = abortController;
     const turnStartMs = Date.now();
     let firstTokenSent = false;
+    let deferredHandoffData: Record<string, unknown> | null = null;
 
     const profile = db.getCallerProfile(callRecord.fromNumber);
     const pastIncidents = db.getIncidentsByCaller(callRecord.fromNumber, 2);
@@ -183,8 +184,8 @@ export function attachRelaySession(socket: WebSocket, defaultSource: CallSource 
       currentLang,
       onLanguageSwitch: (lang, reason) => switchLanguage(lang, reason, false),
       onHandoff: (handoffData) => {
-        // Delay sending 'end' slightly so any final spoken tokens flush first
-        setTimeout(() => triggerHandoff(handoffData), 250);
+        // Defer emitting `type: "end"` until the assistant finishes streaming its final spoken turn
+        deferredHandoffData = handoffData;
       },
       onSeverityUpdate: (severity: Severity) => {
         if (!callRecord) return;
@@ -241,6 +242,9 @@ export function attachRelaySession(socket: WebSocket, defaultSource: CallSource 
         });
       }
       saveAndBroadcastCall();
+      if (deferredHandoffData && !result.aborted) {
+        triggerHandoff(deferredHandoffData);
+      }
     } catch (err) {
       if (abortController.signal.aborted) {
         return;

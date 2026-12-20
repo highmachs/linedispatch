@@ -9,9 +9,9 @@ export function buildPublicWebhookUrl(pathWithQuery: string, fallbackHost?: stri
     const base = config.PUBLIC_BASE_URL.replace(/\/+$/, '');
     return `${base}${pathWithQuery}`;
   }
-  const proto = 'https';
   const host = fallbackHost || `localhost:${config.PORT}`;
-  return `${proto}://${host}${pathWithQuery}`;
+  const isLocal = host.startsWith('localhost') || host.startsWith('127.0.0.1');
+  return `${isLocal ? 'http' : 'https'}://${host}${pathWithQuery}`;
 }
 
 export function buildWebSocketRelayUrl(fallbackHost?: string, source?: string): string {

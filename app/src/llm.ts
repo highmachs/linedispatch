@@ -124,7 +124,7 @@ async function runGeminiTurn(
   const functionDeclarations = TOOL_DEFINITIONS.map((t) => ({
     name: t.name,
     description: t.description,
-    parameters: t.parameters,
+    parametersJsonSchema: t.parameters,
   }));
 
   for (let round = 0; round < 5; round++) {
