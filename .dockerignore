@@ -1,0 +1,13 @@
+node_modules/
+app/node_modules/
+app/dist/
+app/data/
+.env
+.env.*
+!.env.example
+.git/
+docs/PRD.md
+docs/DESIGN.md
+docs/sprint-status.yaml
+SUBMISSION_CHECKLIST.md
+*.log

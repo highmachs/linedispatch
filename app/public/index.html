@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LineDispatch — Live Voice AI Dispatch Console</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0d12'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23f22f46'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand">
+        <span class="brand-dot" id="livePulse" aria-hidden="true"></span>
+        <span class="brand-name">LineDispatch</span>
+        <span class="brand-tag">Twilio ConversationRelay</span>
+      </div>
+      <div class="status-pills" id="readinessPills">
+        <span class="pill pill-muted">Loading status...</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button type="button" class="phone-badge" id="phoneBadge" title="Copy phone number" hidden>
+        <span class="mono" id="phoneNumberText"></span>
+        <span class="phone-copy">COPY</span>
+      </button>
+      <button type="button" class="btn btn-primary" id="browserCallBtn">
+        <span class="btn-dot"></span>
+        <span id="browserCallLabel">Call in Browser</span>
+      </button>
+      <span class="ws-indicator" id="wsIndicator" title="Dashboard WebSocket status">
+        <span class="ws-dot"></span>
+        <span id="wsText">Connecting</span>
+      </span>
+    </div>
+  </header>
+
+  <main class="ops-grid">
+    <!-- LEFT RAIL: Metrics + Call Queue -->
+    <aside class="rail rail-left">
+      <section class="panel metrics-panel">
+        <h2 class="panel-title">Operations Telemetry</h2>
+        <div class="metric-grid">
+          <div class="metric-card">
+            <span class="metric-label">Open Dispatches</span>
+            <span class="metric-value mono" id="mOpenIncidents">0</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Fleet Ready</span>
+            <span class="metric-value mono" id="mFleetReady">0/0</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Avg TTFA</span>
+            <span class="metric-value mono" id="mAvgTtfa">—</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Barge-Ins Handled</span>
+            <span class="metric-value mono" id="mInterrupts">0</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel queue-panel">
+        <div class="panel-header-row">
+          <h2 class="panel-title">Call Log</h2>
+          <span class="count-badge mono" id="callCountBadge">0</span>
+        </div>
+        <div class="call-list" id="callList">
+          <div class="empty-state">
+            No calls recorded yet.<br />
+            Dial your Twilio number, use <strong>Call in Browser</strong>, or test wire frames in <strong>Protocol Harness</strong>.
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- CENTER WORKSPACE: Tabbed Ops Views -->
+    <section class="center-stage">
+      <nav class="tabs" role="tablist" aria-label="Console Views">
+        <button type="button" role="tab" class="tab active" data-tab="live" aria-selected="true">Live Call</button>
+        <button type="button" role="tab" class="tab" data-tab="harness" aria-selected="false">Protocol Harness</button>
+        <button type="button" role="tab" class="tab" data-tab="incidents" aria-selected="false">
+          Incidents <span class="tab-count mono" id="tabIncidentCount">0</span>
+        </button>
+        <button type="button" role="tab" class="tab" data-tab="setup" aria-selected="false">Setup &amp; Deploy</button>
+      </nav>
+
+      <!-- TAB: Live Call -->
+      <div class="tab-pane active" id="pane-live" role="tabpanel">
+        <div class="call-header-bar" id="selectedCallHeader">
+          <div>
+            <div class="call-header-title">
+              <span class="mono" id="activeCallSid">Select or start a call</span>
+              <span class="badge badge-muted" id="activeCallSource">—</span>
+              <span class="badge badge-muted" id="activeCallStatus">idle</span>
+            </div>
+            <div class="call-header-sub" id="activeCallMeta">
+              Real-time transcripts, barge-in interruptions, language switches, and tool executions stream here automatically.
+            </div>
+          </div>
+          <div class="call-header-badges">
+            <span class="lang-chip mono" id="activeCallLang">en-US</span>
+            <span class="badge badge-muted" id="activeCallSeverity">unclassified</span>
+          </div>
+        </div>
+
+        <div class="live-split">
+          <section class="panel transcript-panel">
+            <div class="panel-header-row">
+              <h2 class="panel-title">Live Transcript</h2>
+              <span class="sub-hint mono" id="activeLatencyHint">TTFT — · TTFA —</span>
+            </div>
+            <div class="stream-list" id="transcriptList" aria-live="polite">
+              <div class="empty-state">Waiting for ConversationRelay transcript frames…</div>
+            </div>
+          </section>
+
+          <section class="panel timeline-panel">
+            <div class="panel-header-row">
+              <h2 class="panel-title">Tool Calls &amp; Wire Events</h2>
+              <span class="sub-hint mono">8 tools</span>
+            </div>
+            <div class="stream-list" id="toolTimeline">
+              <div class="empty-state">Tool invocations, hazard alerts, DTMF signals, and language switches appear here.</div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- TAB: Protocol Harness -->
+      <div class="tab-pane" id="pane-harness" role="tabpanel">
+        <div class="notice-banner">
+          <strong>Local Protocol Test Harness</strong> — Sends real Twilio ConversationRelay JSON frames
+          (<code>setup</code>, <code>prompt</code>, <code>interrupt</code>, <code>dtmf</code>) to
+          <code>/ws/relay?source=protocol_harness</code>. Sessions created here are tagged
+          <code>protocol_harness</code> so they never masquerade as live PSTN calls.
+        </div>
+
+        <div class="harness-grid">
+          <section class="panel">
+            <div class="panel-header-row">
+              <h2 class="panel-title">Harness Session Controls</h2>
+              <span class="badge badge-muted" id="harnessStatus">disconnected</span>
+            </div>
+
+            <div class="form-row">
+              <label for="harnessCallerPhone">Simulated Caller ID</label>
+              <input id="harnessCallerPhone" type="text" class="input mono" value="+15125550199" />
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="harnessConnectBtn">Connect Relay WS</button>
+              <button type="button" class="btn btn-secondary" id="harnessDisconnectBtn" disabled>Hang Up</button>
+              <button type="button" class="btn btn-warn" id="harnessInterruptBtn" disabled>Send Interrupt (Barge-In)</button>
+            </div>
+
+            <div class="form-row" style="margin-top:14px;">
+              <label for="harnessPromptInput">Utterance (<code>type: "prompt"</code>)</label>
+              <div class="input-group">
+                <input
+                  id="harnessPromptInput"
+                  type="text"
+                  class="input"
+                  placeholder="Example: My pipe burst on South Congress near Barton Springs!"
+                />
+                <button type="button" class="btn btn-primary" id="harnessSendBtn" disabled>Send</button>
+              </div>
+            </div>
+
+            <div class="quick-prompts">
+              <span class="sub-hint">Quick scenarios:</span>
+              <button type="button" class="chip" data-prompt="There's a burst pipe flooding my kitchen at 420 South Congress!">Burst Pipe</button>
+              <button type="button" class="chip" data-prompt="I smell gas in the basement near North Loop! What should I do?">Gas Leak (Critical)</button>
+              <button type="button" class="chip" data-prompt="Wait—cancel the plumber, it's actually sparks coming from my breaker panel!">Mid-Call Mind Change</button>
+              <button type="button" class="chip" data-prompt="Hola, se fue la luz en Eastside y necesito un electricista urgente.">Switch to Spanish</button>
+              <button type="button" class="chip" data-prompt="Please transfer me to a human supervisor right away.">Escalate</button>
+            </div>
+
+            <div class="dtmf-row">
+              <span class="sub-hint">DTMF keypad:</span>
+              <button type="button" class="dtmf-btn mono" data-dtmf="1" title="Switch to English" disabled>1 EN</button>
+              <button type="button" class="dtmf-btn mono" data-dtmf="2" title="Switch to Spanish" disabled>2 ES</button>
+              <button type="button" class="dtmf-btn mono" data-dtmf="3" title="Switch to French" disabled>3 FR</button>
+              <button type="button" class="dtmf-btn mono" data-dtmf="4" title="Switch to Hindi" disabled>4 HI</button>
+              <button type="button" class="dtmf-btn mono" data-dtmf="9" title="Repeat Ticket Code" disabled>9 CODE</button>
+              <button type="button" class="dtmf-btn mono dtmf-danger" data-dtmf="0" title="Human Supervisor" disabled>0 HUMAN</button>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header-row">
+              <h2 class="panel-title">Raw Relay Wire Frames</h2>
+              <button type="button" class="btn-link" id="clearWireBtn">Clear</button>
+            </div>
+            <pre class="wire-log mono" id="wireLog">Connect to /ws/relay to inspect live inbound/outbound Twilio JSON frames.</pre>
+          </section>
+        </div>
+      </div>
+
+      <!-- TAB: Incidents -->
+      <div class="tab-pane" id="pane-incidents" role="tabpanel">
+        <section class="panel">
+          <div class="panel-header-row">
+            <h2 class="panel-title">Dispatch Ticket Ledger</h2>
+            <button type="button" class="btn btn-secondary btn-sm" id="resetFleetBtn">Reset Fleet Availability</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>Severity</th>
+                  <th>Trade</th>
+                  <th>Address / Issue</th>
+                  <th>Technician</th>
+                  <th>ETA</th>
+                  <th>Status</th>
+                  <th>Source</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="incidentsBody">
+                <tr>
+                  <td colspan="9" class="table-empty">No dispatch tickets yet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB: Setup & Deploy -->
+      <div class="tab-pane" id="pane-setup" role="tabpanel">
+        <div class="setup-grid">
+          <section class="panel">
+            <h2 class="panel-title">Environment Readiness</h2>
+            <p class="sub-copy">Live boolean checks from <code>/api/health</code>. Secret values are never exposed.</p>
+            <div class="checklist" id="readinessChecklist"></div>
+          </section>
+
+          <section class="panel">
+            <h2 class="panel-title">Twilio Webhook Endpoints</h2>
+            <p class="sub-copy">Configure your Twilio Phone Number &amp; TwiML App with your public HTTPS domain (Render, Fly.io, Railway, or ngrok):</p>
+            <div class="endpoint-list" id="endpointList"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT RAIL: Live SVG Fleet Map + Technician Roster -->
+    <aside class="rail rail-right">
+      <section class="panel map-panel">
+        <div class="panel-header-row">
+          <h2 class="panel-title">Dispatch Grid</h2>
+          <span class="sub-hint mono">Haversine ETA</span>
+        </div>
+        <div class="map-wrap">
+          <svg id="fleetMap" viewBox="0 0 320 260" role="img" aria-label="Service zone technician and incident map"></svg>
+          <div class="map-legend">
+            <span><i class="leg-dot leg-avail"></i> Available</span>
+            <span><i class="leg-dot leg-disp"></i> Dispatched</span>
+            <span><i class="leg-dot leg-inc"></i> Incident</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel tech-panel">
+        <div class="panel-header-row">
+          <h2 class="panel-title">Technician Fleet</h2>
+          <span class="count-badge mono" id="techCountBadge">8</span>
+        </div>
+        <div class="tech-list" id="techList"></div>
+      </section>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
