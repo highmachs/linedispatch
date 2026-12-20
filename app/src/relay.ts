@@ -185,13 +185,21 @@ export function attachRelaySession(socket: WebSocket, defaultSource: CallSource 
 
     const profile = db.getCallerProfile(callRecord.fromNumber);
     const pastIncidents = db.getIncidentsByCaller(callRecord.fromNumber, 2);
-    const callerContextNote = profile && profile.totalCalls > 1
-      ? `RETURNING CALLER: ${profile.name ?? 'Name unknown'}, previous saved address: ${
-          profile.defaultAddress ?? 'none'
-        }, past incidents: ${JSON.stringify(
-          pastIncidents.map((i) => ({ code: i.code, trade: i.trade, status: i.status, address: i.address })),
-        )}.`
-      : 'FIRST-TIME CALLER.';
+    const activeTicketNote = callRecord.incidentCode
+      ? `ACTIVE TICKET THIS CALL: ${callRecord.incidentCode} (use update_or_cancel_dispatch if caller changes trade/address or cancels).`
+      : '';
+    const callerContextNote = [
+      activeTicketNote,
+      profile && profile.totalCalls > 1
+        ? `RETURNING CALLER: ${profile.name ?? 'Name unknown'}, saved address: ${
+            profile.defaultAddress ?? 'none'
+          }, past incidents: ${JSON.stringify(
+            pastIncidents.map((i) => ({ code: i.code, trade: i.trade, status: i.status, address: i.address })),
+          )}.`
+        : 'FIRST-TIME CALLER.',
+    ]
+      .filter(Boolean)
+      .join(' ');
 
     const systemPrompt = buildSystemPrompt({
       language: currentLang,

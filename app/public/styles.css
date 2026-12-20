@@ -599,7 +599,7 @@ code {
 .bubble-head {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
   font-size: 10.5px;
   font-weight: 600;
@@ -607,6 +607,11 @@ code {
   letter-spacing: 0.04em;
   color: var(--text-secondary);
   margin-bottom: 4px;
+}
+
+.bubble-head .mono {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .bubble-body {
@@ -790,6 +795,10 @@ code {
   padding: 9px 8px;
   border-bottom: 1px solid rgba(35, 45, 63, 0.6);
   vertical-align: top;
+}
+
+.data-table td:first-child {
+  white-space: nowrap;
 }
 
 .table-empty {

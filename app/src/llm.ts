@@ -271,6 +271,7 @@ async function runOpenAiTurn(
         messages,
         tools,
         tool_choice: 'auto',
+        parallel_tool_calls: true,
       }),
     });
 
