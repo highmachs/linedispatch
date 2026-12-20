@@ -47,10 +47,10 @@ flowchart LR
 7. `escalate_to_human` — logs escalation reason and closes ConversationRelay cleanly with `type: "end"` and non-PCI `handoffData`.
 
 ## Security & Anti-Fraud Guardrails
-- `TWILIO_VALIDATE_SIGNATURE=true` verifies `X-Twilio-Signature` on `/twilio/*` webhooks using Twilio's official `validateRequest`.
+- `TWILIO_VALIDATE_SIGNATURE=true` verifies `X-Twilio-Signature` on `/twilio/*` webhooks and `/ws/relay` WebSocket upgrades using Twilio's official `validateRequest`.
 - Per-caller sliding-window rate limiter (`MAX_CALLS_PER_CALLER_PER_HOUR`).
 - Global concurrent call cap (`MAX_CONCURRENT_CALLS`).
-- Hard call duration timer (`MAX_CALL_DURATION_SECONDS`) to protect hackathon promo credits.
+- Hard call duration timer (`MAX_CALL_DURATION_SECONDS`) and `npm run setup:twilio` Usage Trigger alert to protect hackathon promo credits.
 - Zero secrets committed; `.env` is gitignored; `handoffData` strips sensitive fields.
 - Clean separation between `live_twilio` calls and `protocol_harness` local test sessions.
 

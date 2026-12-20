@@ -24,8 +24,8 @@
   7. `send_sms_confirmation` — sends real Twilio SMS confirmation when credentials and an E.164 PSTN caller number are present (reports exact skip reason otherwise).
   8. `escalate_to_human` — closes the AI relay cleanly with non-PCI JSON `handoffData`.
 - **Bring-Your-Own-LLM Streaming Router:** Native SSE streaming + tool-calling loops for **Google Gemini** (`GEMINI_API_KEY`), **OpenAI / compatible** (`OPENAI_API_KEY` + optional `OPENAI_BASE_URL` for Groq/Mistral/DeepSeek/Ollama), and **Anthropic Claude** (`ANTHROPIC_API_KEY`). No API key is ever faked—if unset, the server surfaces explicit status everywhere.
-- **Barge-In Cancellation & Latency Telemetry:** True `AbortController` cancellation on ConversationRelay `interrupt` frames, plus live `TTFT` (Time-to-First-Token) and `TTFA` (Time-to-First-Audio-Chunk) tracking.
-- **Twilio Security & Cost Guardrails:** Optional strict `X-Twilio-Signature` validation (`TWILIO_VALIDATE_SIGNATURE=true`), per-caller hourly rate limits, global concurrent call cap, and max call duration timer.
+- **Barge-In Cancellation & Zero-Dead-Air Fillers:** True `AbortController` cancellation on ConversationRelay `interrupt` frames, multilingual spoken acknowledgments during routing/booking tool calls (`en-US`, `es-US`, `fr-FR`, `hi-IN`), plus live `TTFT` and `TTFA` tracking.
+- **Twilio Security & Cost Guardrails:** Optional strict `X-Twilio-Signature` validation on both `/twilio/*` webhooks and `/ws/relay` WebSocket upgrades (`TWILIO_VALIDATE_SIGNATURE=true`), per-caller hourly rate limits, global concurrent call cap, max call duration timer, and `npm run setup:twilio` (auto-configures phone webhooks + monthly spend trigger).
 - **Live Dispatch Command Console:** Real-time WebSocket dashboard (`/ws/dashboard`) with active call queue, live transcript, tool-call timeline, SVG geospatial dispatch map, technician fleet roster, incident ticket ledger, setup readiness checker, and a clearly labeled **Local Protocol Test Harness**.
 
 ---
@@ -60,7 +60,11 @@ Open `http://localhost:8080` to view the **Dispatch Command Console**.
    ngrok http 8080
    ```
 2. Set `PUBLIC_BASE_URL=https://<your-ngrok-domain>` in `.env` and restart the server.
-3. In the **Twilio Console → Phone Numbers → Active Numbers → Configure**:
+3. Run the one-command Twilio configurator (sets Voice/Status webhooks, optional TwiML App, and a \$20 monthly Usage Trigger alert):
+   ```bash
+   cd app && npm run setup:twilio
+   ```
+   Or configure manually in **Twilio Console → Phone Numbers → Active Numbers → Configure**:
    - **A Call Comes In (Webhook):** `POST https://<your-ngrok-domain>/twilio/voice`
    - **Call Status Changes (Optional):** `POST https://<your-ngrok-domain>/twilio/status`
 4. *(Optional — Browser Voice SDK)* Create a Twilio **API Key/Secret** and a **TwiML App** pointing its Voice URL to `POST https://<your-ngrok-domain>/twilio/voice`, then populate `TWILIO_API_KEY`, `TWILIO_API_SECRET`, and `TWILIO_TWIML_APP_SID`.

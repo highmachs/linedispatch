@@ -21,6 +21,27 @@ const DTMF_LANG_MAP: Record<string, SupportedLang> = {
   '4': 'hi-IN',
 };
 
+const TOOL_FILLERS: Partial<Record<string, Record<SupportedLang, string>>> = {
+  find_nearest_technicians: {
+    'en-US': 'Checking the closest available technician now. ',
+    'es-US': 'Buscando al técnico disponible más cercano. ',
+    'fr-FR': 'Je cherche le technicien disponible le plus proche. ',
+    'hi-IN': 'मैं सबसे नज़दीकी उपलब्ध तकनीशियन देख रहा हूँ। ',
+  },
+  reserve_dispatch: {
+    'en-US': 'Locking in that dispatch for you. ',
+    'es-US': 'Confirmando ese envío ahora mismo. ',
+    'fr-FR': 'Je confirme cette intervention tout de suite. ',
+    'hi-IN': 'मैं अभी यह डिस्पैच पक्का कर रहा हूँ। ',
+  },
+  update_or_cancel_dispatch: {
+    'en-US': 'Updating your dispatch ticket now. ',
+    'es-US': 'Actualizando su orden ahora mismo. ',
+    'fr-FR': 'Je mets à jour votre demande maintenant. ',
+    'hi-IN': 'मैं आपकी टिकट अभी अपडेट कर रहा हूँ। ',
+  },
+};
+
 export function attachRelaySession(socket: WebSocket, defaultSource: CallSource = 'live_twilio'): void {
   let callRecord: CallRecord | null = null;
   let activeAbort: AbortController | null = null;
@@ -160,6 +181,7 @@ export function attachRelaySession(socket: WebSocket, defaultSource: CallSource 
     const turnStartMs = Date.now();
     let firstTokenSent = false;
     let deferredHandoffData: Record<string, unknown> | null = null;
+    const spokenFillers = new Set<string>();
 
     const profile = db.getCallerProfile(callRecord.fromNumber);
     const pastIncidents = db.getIncidentsByCaller(callRecord.fromNumber, 2);
@@ -215,6 +237,14 @@ export function attachRelaySession(socket: WebSocket, defaultSource: CallSource 
         },
         onToolCall: async (name, args) => {
           emitEvent('tool_call', { name, args });
+          // Speak a concise filler on slower booking/routing tools so the caller never hears dead air
+          const filler = !firstTokenSent && !spokenFillers.has(name) ? TOOL_FILLERS[name]?.[currentLang] : undefined;
+          if (filler && !abortController.signal.aborted) {
+            spokenFillers.add(name);
+            firstTokenSent = true;
+            ttfaSamples.push(Date.now() - turnStartMs);
+            sendFrame({ type: 'text', token: filler, last: false });
+          }
           const started = Date.now();
           const output = await executeTool(name, args, toolCtx);
           emitEvent('tool_result', { name, durationMs: Date.now() - started, output });

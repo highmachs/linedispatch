@@ -266,6 +266,16 @@ app.get<{ Querystring: { source?: string } }>(
   (socket, req) => {
     const source: CallSource =
       req.query.source === 'protocol_harness' ? 'protocol_harness' : 'live_twilio';
+    if (source === 'live_twilio' && config.TWILIO_VALIDATE_SIGNATURE) {
+      const signature = req.headers['x-twilio-signature'] as string | undefined;
+      const wsUrl = buildWebSocketRelayUrl(req.headers.host, 'live_twilio');
+      const sigCheck = verifyTwilioSignature(signature, wsUrl, {});
+      if (!sigCheck.valid) {
+        req.log.warn({ reason: sigCheck.reason }, 'Rejected unauthorized /ws/relay upgrade');
+        socket.close(1008, 'Invalid Twilio signature');
+        return;
+      }
+    }
     attachRelaySession(socket, source);
   },
 );
