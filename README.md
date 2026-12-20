@@ -2,6 +2,7 @@
 
 **Real-time, multilingual emergency home-maintenance and roadside dispatch coordinator** built with **Twilio ConversationRelay** and **Twilio Voice JavaScript SDK** for **Track 1: The Voice AI Agent** of the [Twilio Voice AI Hackathon](https://twilio.devpost.com/).
 
+[![CI](https://github.com/highmachs/linedispatch/actions/workflows/ci.yml/badge.svg)](https://github.com/highmachs/linedispatch/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-22%2B-339933.svg)](https://nodejs.org/)
 [![Twilio](https://img.shields.io/badge/Twilio-ConversationRelay-F22F46.svg)](https://www.twilio.com/docs/voice/conversationrelay)
