@@ -69,5 +69,6 @@ When a pipe bursts at 2 AM, you smell gas in the basement, or your car dies on a
 
 ## Testing Access Field (For Devpost Form)
 - **Live Twilio Phone Number:** `<ADD YOUR BOUGHT TWILIO NUMBER, e.g. +1XXXXXXXXXX>`
-- **Web Console & Browser Call URL:** `<ADD YOUR DEPLOYED https:// URL>`
+- **Web Console & Browser Call URL:** https://linedispatch.onrender.com
+- **Public GitHub Repo (MIT License):** https://github.com/highmachs/linedispatch
 - **No login required** for judges to inspect the console or call directly.

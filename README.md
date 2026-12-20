@@ -4,9 +4,11 @@
 
 [![CI](https://github.com/highmachs/linedispatch/actions/workflows/ci.yml/badge.svg)](https://github.com/highmachs/linedispatch/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Live Demo](https://img.shields.io/badge/Live-linedispatch.onrender.com-10B981.svg)](https://linedispatch.onrender.com)
 [![Node.js](https://img.shields.io/badge/Node.js-22%2B-339933.svg)](https://nodejs.org/)
 [![Twilio](https://img.shields.io/badge/Twilio-ConversationRelay-F22F46.svg)](https://www.twilio.com/docs/voice/conversationrelay)
 
+> **Live Operations Console:** https://linedispatch.onrender.com  
 > Callers in an emergency (burst pipe, gas odor, electrical sparks, power outage, locked out, stranded car) shouldn't navigate IVR menus or sit on hold. **LineDispatch** picks up immediately, enforces life-safety protocols first, matches callers to the nearest qualified technician using Haversine geospatial routing, reserves or updates dispatches atomically, handles mid-call interruptions and language switches (`en-US`, `es-US`, `fr-FR`, `hi-IN`), remembers returning callers, and streams every decision live to an operations console.
 
 ---
